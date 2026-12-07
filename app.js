@@ -8198,11 +8198,18 @@ function statsOverview(){
   });
   return o;
 }
+/* 当月（本地时区）YYYY-MM；统计只到上一完整月份 */
+function _curYm(){
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
 function statsTrendData(){
   const m = {};
+  const cur = _curYm();
   _eachWatch(w => {
     if (!w.date) return;
     const ym = w.date.slice(0, 7);
+    if (ym >= cur) return;   // 当月数据仍在更新，不计入
     if (statsYear !== 'all' && ym.slice(0, 4) !== statsYear) return;
     const o = m[ym] || (m[ym] = { sessions: 0, visits: 0, films: new Set(), people: new Set() });
     o.sessions++; o.visits += w.n;
@@ -8211,24 +8218,23 @@ function statsTrendData(){
   });
   return Object.keys(m).sort().map(k => ({ ym: k, sessions: m[k].sessions, visits: m[k].visits, films: m[k].films.size, people: m[k].people.size }));
 }
-/* 近 n 个月（含数据最新月，缺月补 0）：人次 / 场次 / 影迷数 */
+/* 近 n 个完整月（截至上月，缺月补 0）：人次 / 场次 / 影迷数 */
 function statsRecentMonths(n){
   n = n || 6;
   const m = {};
+  const cur = _curYm();
   _eachWatch(w => {
     if (!w.date) return;
     const ym = w.date.slice(0, 7);
+    if (ym >= cur) return;
     const o = m[ym] || (m[ym] = { sessions: 0, visits: 0, people: new Set() });
     o.sessions++; o.visits += w.n;
     w.people.forEach(p => o.people.add(p));
   });
-  const keys = Object.keys(m).sort();
-  if (!keys.length) return [];
-  const last = keys[keys.length - 1];
-  const ly = Number(last.slice(0, 4)), lm = Number(last.slice(5, 7));
+  const now = new Date();
   const out = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(ly, lm - 1 - i, 1);
+  for (let i = n; i >= 1; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const o = m[ym];
     out.push({ ym, visits: o ? o.visits : 0, sessions: o ? o.sessions : 0, people: o ? o.people.size : 0 });
@@ -8384,20 +8390,20 @@ function stats(){
     </div>
 
     <section class="st-card">
-      <div class="st-card-h"><h2>近 6 个月</h2><span class="st-card-sub">每月人次与场次</span></div>
+      <div class="st-card-h"><h2>近 6 个月</h2><span class="st-card-sub">截至上月 · 每月人次与场次</span></div>
       <div class="st-legend">
         <span class="st-legend-item"><i class="st-legend-bar"></i>人次</span>
         <span class="st-legend-item"><i class="st-legend-line"></i>场次</span>
       </div>
       ${svgComboChart(recent)}
-      <div class="st-note">人次 = 当月每场观影人数累计；场次 = 当月放映场数</div>
+      <div class="st-note">人次 = 当月每场观影人数累计；场次 = 当月放映场数 · 仅统计已完成月份（不含当月）</div>
     </section>
 
     <section class="st-card">
       <div class="st-card-h"><h2>年度趋势</h2><div class="st-controls">${yearBtns}</div></div>
       <div class="st-controls">${metricBtns}</div>
       ${svgLineChart(trend)}
-      <div class="st-note">人次 = 每场观影人数累计；影片数 = 当月有人次影片去重</div>
+      <div class="st-note">人次 = 每场观影人数累计；影片数 = 当月有人次影片去重 · 仅统计已完成月份（不含当月）</div>
     </section>
 
     <section class="st-card">
