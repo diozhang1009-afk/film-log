@@ -8211,6 +8211,30 @@ function statsTrendData(){
   });
   return Object.keys(m).sort().map(k => ({ ym: k, sessions: m[k].sessions, visits: m[k].visits, films: m[k].films.size, people: m[k].people.size }));
 }
+/* 近 n 个月（含数据最新月，缺月补 0）：人次 / 场次 / 影迷数 */
+function statsRecentMonths(n){
+  n = n || 6;
+  const m = {};
+  _eachWatch(w => {
+    if (!w.date) return;
+    const ym = w.date.slice(0, 7);
+    const o = m[ym] || (m[ym] = { sessions: 0, visits: 0, people: new Set() });
+    o.sessions++; o.visits += w.n;
+    w.people.forEach(p => o.people.add(p));
+  });
+  const keys = Object.keys(m).sort();
+  if (!keys.length) return [];
+  const last = keys[keys.length - 1];
+  const ly = Number(last.slice(0, 4)), lm = Number(last.slice(5, 7));
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(ly, lm - 1 - i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const o = m[ym];
+    out.push({ ym, visits: o ? o.visits : 0, sessions: o ? o.sessions : 0, people: o ? o.people.size : 0 });
+  }
+  return out;
+}
 function statsTagsData(){
   const m = {};
   const seen = new Set();
@@ -8297,9 +8321,51 @@ function svgBarChart(items){
   return `<svg class="st-svg" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4080ff"/><stop offset="100%" stop-color="#165dff"/></linearGradient></defs>${grid}${bars}${xlabels}</svg>`;
 }
 
+/* 组合图（近几月）：柱 = 人次，折线 = 场次（右轴） */
+function niceMax(v){
+  if (v <= 4) return 4;
+  const step = v <= 10 ? 2 : v <= 20 ? 5 : v <= 50 ? 10 : v <= 100 ? 20 : v <= 300 ? 50 : 100;
+  return Math.ceil(v / step) * step;
+}
+function svgComboChart(points){
+  const W = 600, H = 300, L = 46, R = 48, T = 28, B = 42;
+  if (!points.length) return '<svg class="st-svg" viewBox="0 0 600 300"><text x="300" y="150" text-anchor="middle" fill="#999" font-size="12">暂无数据</text></svg>';
+  const maxV = niceMax(Math.max(1, ...points.map(p => p.visits)));
+  const maxS = niceMax(Math.max(1, ...points.map(p => p.sessions)));
+  const gap = (W - L - R) / points.length;
+  const bw = Math.min(gap * 0.46, 46);
+  const yV = v => H - B - (v / maxV) * (H - T - B);
+  const yS = v => H - B - (v / maxS) * (H - T - B);
+  const xc = i => L + i * gap + gap / 2;
+  let grid = '';
+  for (let g = 0; g <= 4; g++) {
+    const yy = H - B - (g / 4) * (H - T - B);
+    grid += `<line x1="${L}" y1="${yy}" x2="${W - R}" y2="${yy}" stroke="#eef1f5" stroke-dasharray="3 4"/>`;
+    if (g > 0) {
+      grid += `<text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#aab2bf">${Math.round(maxV * g / 4)}</text>`;
+      grid += `<text x="${W - R + 8}" y="${yy + 4}" text-anchor="start" font-size="10" fill="#e8a06a">${Math.round(maxS * g / 4)}</text>`;
+    }
+  }
+  let bars = '', dots = '', xlabels = '', vlabels = '';
+  const pts = [];
+  points.forEach((p, i) => {
+    const x = xc(i), top = yV(p.visits), h = H - B - top, r = Math.min(bw / 2, 6);
+    bars += `<rect x="${(x - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="${r}" fill="url(#comboBar)"><title>${p.ym} · 人次 ${p.visits} / 场次 ${p.sessions}</title></rect>`;
+    if (p.visits > 0) vlabels += `<text x="${x.toFixed(1)}" y="${(top - 7).toFixed(1)}" text-anchor="middle" font-size="10" fill="#4e5969" font-weight="600">${p.visits}</text>`;
+    pts.push([x, yS(p.sessions)]);
+    dots += `<circle cx="${x.toFixed(1)}" cy="${yS(p.sessions).toFixed(1)}" r="4" fill="#fff" stroke="#ff7d00" stroke-width="2"><title>${p.ym} · 场次 ${p.sessions}</title></circle>`;
+    const [yy, mm] = p.ym.split('-');
+    xlabels += `<text x="${x.toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="10" fill="#8a94a6">${Number(mm)}月</text>`;
+    if (mm === '01') xlabels += `<text x="${x.toFixed(1)}" y="${H - B + 28}" text-anchor="middle" font-size="9" fill="#c3c9d4">${yy}</text>`;
+  });
+  const line = pts.length > 1 ? `<path d="${smoothLine(pts.map(p => p[0]), pts.map(p => p[1]))}" fill="none" stroke="#ff7d00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+  return `<svg class="st-svg" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="comboBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4080ff"/><stop offset="100%" stop-color="#165dff"/></linearGradient></defs>${grid}${bars}${vlabels}${line}${dots}${xlabels}</svg>`;
+}
+
 function stats(){
   const ov = statsOverview();
   const trend = statsTrendData();
+  const recent = statsRecentMonths(6);
   const tags = statsTagsData();
   const decades = statsDecadeData();
   const years = [...new Set(allFilms().flatMap(f => (f.watches || []).map(w => String(w.date || '').slice(0, 4))).filter(Boolean))].sort();
@@ -8316,6 +8382,16 @@ function stats(){
       <div class="st-ov"><div class="st-ov-num">${ov.watchers.size}</div><div class="st-ov-lbl">唯一影迷</div></div>
       <div class="st-ov"><div class="st-ov-num">${Math.floor(ov.dur / 60)}<span class="st-ov-unit">小时</span></div><div class="st-ov-lbl">累计放映时长<span class="st-ov-sub">（${ov.durSess} 场有片长数据）</span></div></div>
     </div>
+
+    <section class="st-card">
+      <div class="st-card-h"><h2>近 6 个月</h2><span class="st-card-sub">每月人次与场次</span></div>
+      <div class="st-legend">
+        <span class="st-legend-item"><i class="st-legend-bar"></i>人次</span>
+        <span class="st-legend-item"><i class="st-legend-line"></i>场次</span>
+      </div>
+      ${svgComboChart(recent)}
+      <div class="st-note">人次 = 当月每场观影人数累计；场次 = 当月放映场数</div>
+    </section>
 
     <section class="st-card">
       <div class="st-card-h"><h2>年度趋势</h2><div class="st-controls">${yearBtns}</div></div>
