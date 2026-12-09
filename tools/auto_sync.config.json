@@ -7,9 +7,22 @@
   "reportFile": "data/auto_sync_report.json",
   "timezoneOffsetHours": 8,
   "retryHours": 18,
+  "autoAddFilms": true,
+  "douban": {
+    "enabled": true
+  },
   "trae": {
     "siteId": "37lpq9di5090dvij1c9",
     "appTags": "167,267",
-    "excludePosters": ["1291856.jpg"]
+    "excludePosters": ["1291856.jpg"],
+    "runtime": {
+      "TRAE_PROJECT_ID": "6af1c2600edad3612b182cf0",
+      "TRAE_JWT_TOKEN_PATH": "C:\\Users\\Dio\\.trae-cn\\trae-jwt-token",
+      "TRAE_REGION": "cn",
+      "TRAE_LANE": "prod",
+      "TRAE_USER_DATA_DIR": "C:\\Users\\Dio\\.trae-cn",
+      "TRAE_CONFIG_CHANNEL": "trae-cn-config-channel",
+      "TRAE_BRAND_NAME": "Trae CN"
+    }
   }
 }

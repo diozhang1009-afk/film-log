@@ -131,9 +131,58 @@ function canon(name, AL) {
   return AL.get(n) || n;
 }
 
+/* ---------- 豆瓣补全（新片：类型 / 评分 / 片长 / 主演 / 简介 / 原名） ---------- */
+const DB_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function dbJson(url, referer, tries) {
+  for (let i = 0; i < (tries || 2); i++) {
+    try {
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 20000);
+      let res;
+      try {
+        res = await fetch(url, { signal: ac.signal, headers: { 'User-Agent': DB_UA, 'Referer': referer } });
+      } finally { clearTimeout(t); }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+    } catch (e) {
+      if (i === (tries || 2) - 1) throw e;
+      await sleep(4000);
+    }
+  }
+}
+function toMinutes(s) {
+  const m = String(s || '').match(/\d+/);
+  return m ? Number(m[0]) : '';
+}
+async function enrichFilm(title, year) {
+  try {
+    const hits = await dbJson('https://movie.douban.com/j/subject_suggest?q=' + encodeURIComponent(title), 'https://movie.douban.com/');
+    const movies = (hits || []).filter(x => x.type === 'movie');
+    if (!movies.length) { log('豆瓣未匹配《' + title + '》，使用接口资料'); return null; }
+    const pick = movies.find(x => String(x.year) === String(year)) || movies[0];
+    await sleep(3000);
+    const d = await dbJson('https://m.douban.com/rexxar/api/v2/movie/' + pick.id, 'https://m.douban.com/');
+    return {
+      year: d.year || pick.year || '',
+      original: (d.original_title && d.original_title !== title) ? d.original_title : '',
+      director: (d.directors || []).map(x => x.name).join(' / '),
+      rating: d.rating && d.rating.value ? String(d.rating.value) : '',
+      tags: (d.genres || []).join(' · '),
+      cast: (d.actors || []).slice(0, 3).map(x => x.name),
+      duration: toMinutes((d.durations && d.durations[0]) || ''),
+      synopsis: (d.intro || '').replace(/\s+/g, ' ').slice(0, 400)
+    };
+  } catch (e) {
+    log('豆瓣补全失败《' + title + '》: ' + e.message + '（使用接口资料）');
+    return null;
+  }
+}
+
 /* ---------- 3. 对账 ---------- */
 function main() {
-  fetchData().then(({ fresh: records, months, futureSkipped }) => {
+  fetchData().then(async ({ fresh: records, months, futureSkipped }) => {
     const appJsPath = path.join(REPO, 'app.js');
     const appJs = fs.readFileSync(appJsPath, 'utf8');
     const { arr: seed, start, end } = extractSeed(appJs);
@@ -231,25 +280,28 @@ function main() {
       return;
     }
 
-    /* 确定性检查 */
+    /* 新片 / 新昵称 / 0 人场：
+       - 默认自动收录（CFG.autoAddFilms 不为 false）：新片自动补元数据，新昵称直接入库；
+       - 仅当显式关闭 autoAddFilms 时，才写待审文件转人工。 */
     const knownTitles = new Set(seed.map(f => f.title));
-    const reasons = [];
-    for (const s of newOnes) {
-      const why = [];
-      if (!knownTitles.has(s.title)) why.push('新片名《' + s.title + '》不在库中');
-      const unknown = s.people.filter(p => {
-        const c = canon(p, AL);
-        if (knownPeople.has(c)) return false;
-        const mFriend = /^(.*?的朋友)$/.exec(c);
-        if (mFriend && knownPeople.has(mFriend[1].replace(/的朋友$/, ''))) return false;
-        return true;
-      });
-      if (unknown.length) why.push('新昵称: ' + unknown.join('、'));
-      if (!s.people.length) why.push('0 人空场');
-      if (why.length) reasons.push({ date: s.date, title: s.title, people: s.people, reasons: why });
-    }
+    const newTitles = [...new Set(newOnes.filter(s => !knownTitles.has(s.title)).map(s => s.title))];
+    const unknownPeople = [...new Set(newOnes.flatMap(s => s.people.filter(p => {
+      const c = canon(p, AL);
+      if (knownPeople.has(c)) return false;
+      const mFriend = /^(.+)的朋友$/.exec(c);
+      if (mFriend && knownPeople.has(mFriend[1])) return false;
+      return true;
+    }).map(p => canon(p, AL))))];
+    const emptySessions = newOnes.filter(s => !s.people.length);
 
-    if (reasons.length) {
+    if (unknownPeople.length) log('新增昵称（自动收录 ' + unknownPeople.length + '）: ' + unknownPeople.join('、'));
+    if (emptySessions.length) log('0 人场次（照常录入）: ' + emptySessions.map(s => s.date + '《' + s.title + '》').join('；'));
+
+    if (newTitles.length && CFG.autoAddFilms === false) {
+      const reasons = newTitles.map(t => {
+        const s = newOnes.find(x => x.title === t);
+        return { date: s.date, title: t, people: s.people, reasons: ['新片名《' + t + '》不在库中（autoAddFilms 已关闭）'] };
+      });
       /* 不确定 → 只写待审文件，不动数据 */
       const lines = ['# film-log 自动同步 · 待人工确认', '', '- 生成时间: ' + new Date().toLocaleString('zh-CN'),
         '- 数据源: ' + (CFG.apiUrl ? '接口 ' + CFG.apiUrl + '（月份 ' + months.join(', ') + '）' : '本地快照'),
@@ -271,10 +323,38 @@ function main() {
       return;
     }
 
-    /* 全部确定 → 按接口回写名单 + 追加新场次 */
+    /* 全部确定 → 按接口回写名单 + 补录新片 + 追加新场次 */
     for (const u of updates) {
       if (u.watch) u.watch.people = u.people;
     }
+
+    /* 新片：先豆瓣补全元数据，失败则用接口资料兜底 */
+    const created = [];
+    if (newTitles.length) {
+      let nextId = Math.max(0, ...seed.map(f => Number(f.id) || 0)) + 1;
+      for (const t of newTitles) {
+        const s = newOnes.find(x => x.title === t);
+        const meta = (CFG.douban && CFG.douban.enabled === false) ? null : await enrichFilm(t, s.year);
+        seed.push({
+          id: nextId++,
+          title: t,
+          original: (meta && meta.original) ? (t + ' / ' + meta.original) : '',
+          year: String((meta && meta.year) || s.year || ''),
+          director: (meta && meta.director) || s.director || '',
+          rating: (meta && meta.rating) || '',
+          tags: (meta && meta.tags) || '',
+          poster: '',
+          synopsis: (meta && meta.synopsis) || s.intro || '',
+          watches: [],
+          cast: (meta && meta.cast) || [],
+          duration: (meta && meta.duration) || ''
+        });
+        created.push(t + (meta ? '' : '（无豆瓣资料）'));
+        if (newTitles.indexOf(t) < newTitles.length - 1) await sleep(2500);
+      }
+      log('自动补录新片 ' + created.length + ': ' + created.join('、'));
+    }
+
     const byTitle = new Map();
     for (const s of newOnes) {
       if (!byTitle.has(s.title)) byTitle.set(s.title, []);
@@ -303,7 +383,8 @@ function main() {
     execFileSync('node', ['--check', 'app.js'], { cwd: REPO, stdio: 'inherit' });
     execFileSync('node', ['check.js'], { cwd: REPO, stdio: 'inherit' });
     const msg = ['feat: auto-sync ' + newOnes.length + ' new / ' + updates.length + ' updated sessions (' + new Date().toLocaleString('zh-CN') + ')',
-      '', ...newOnes.map(s => '+ ' + s.date + '《' + s.title + '》' + s.people.length + '人'),
+      '', ...(created.length ? ['[新片] ' + created.join('、'), ''] : []),
+      ...newOnes.map(s => '+ ' + s.date + '《' + s.title + '》' + s.people.length + '人'),
       ...updates.map(u => '~ ' + u.date + '《' + u.title + '》' + u.people.length + '人（移除: ' + (u.onlySeed.join('、') || '无') + '）')].join('\n');
     const mf = path.join(REPO, '.git', 'AUTO_COMMIT_MSG.txt');
     fs.writeFileSync(mf, msg, 'utf8');
@@ -311,8 +392,8 @@ function main() {
     execFileSync('git', ['commit', '-F', mf], { cwd: REPO, stdio: 'inherit' });
     fs.unlinkSync(mf);
     execFileSync('git', ['push'], { cwd: REPO, stdio: 'inherit' });
-    log('已自动发布 ' + newOnes.length + ' 新增 / ' + updates.length + ' 名单更新，版本 ' + localTs + '。');
-    writeReport({ ranAt: new Date().toISOString(), today, apiWindow: [apiMin, apiMax], months, futureSkipped, apiDone: sessions.length, added: newOnes.length, updated: updates.length, missing: missing.length, conflicts: conflicts.length, published: true, sessions: newOnes.map(s => s.date + '|' + s.title), updatedSessions: updates.map(u => u.date + '|' + u.title) });
+    log('已自动发布 ' + newOnes.length + ' 新增 / ' + updates.length + ' 名单更新 / 新片 ' + created.length + '，版本 ' + localTs + '。');
+    writeReport({ ranAt: new Date().toISOString(), today, apiWindow: [apiMin, apiMax], months, futureSkipped, apiDone: sessions.length, added: newOnes.length, updated: updates.length, missing: missing.length, conflicts: conflicts.length, created, published: true, sessions: newOnes.map(s => s.date + '|' + s.title), updatedSessions: updates.map(u => u.date + '|' + u.title) });
   }).catch(e => die(e && e.message || String(e)));
 
   function writeReport(obj) {

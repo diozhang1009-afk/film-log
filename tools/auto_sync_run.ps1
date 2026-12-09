@@ -28,6 +28,15 @@ $taskRetry = 'FilmLogAutoSyncRetry'
 if ($code -eq 0) {
     $null = & schtasks.exe /delete /tn $taskRetry /f 2>&1
     # 同步并 push 成功后同步 Trae「我的站点」；失败仅告警，不影响已发布数据与 GitHub Pages
+    # 计划任务不在 Trae 运行时中启动，需补上 CLI 需要的运行时环境变量（见 config.trae.runtime）
+    try {
+        $tc = Get-Content $cfgPath -Raw | ConvertFrom-Json
+        if ($tc.trae -and $tc.trae.runtime) {
+            foreach ($p in $tc.trae.runtime.PSObject.Properties) {
+                if ($p.Value) { [Environment]::SetEnvironmentVariable($p.Name, [string]$p.Value, 'Process') }
+            }
+        }
+    } catch { "运行时环境变量读取失败: $($_.Exception.Message)" | Out-File $log -Encoding utf8 -Append }
     "--- Trae 站点部署 ---" | Out-File $log -Encoding utf8 -Append
     $prevEnc2 = [Console]::OutputEncoding
     [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
