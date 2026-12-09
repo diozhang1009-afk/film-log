@@ -30628,7 +30628,7 @@
         "nickname": "ah靓",
         "mbti": "INFP",
         "title": "时光胶片守望者",
-        "score": null,
+        "score": 9,
         "review": null,
         "reviewLikes": 0,
         "reviewLiked": false
@@ -30707,7 +30707,7 @@
     "isSigned": false,
     "completedAt": "2026-12-05T14:23:03.115Z",
     "avgRating": 9,
-    "ratedCount": 3,
+    "ratedCount": 4,
     "myRating": null,
     "myReview": null,
     "reviewCount": 3
@@ -31559,12 +31559,12 @@
     "startTime": "2026-12-09T11:30:00.000Z",
     "createdAt": "2026-12-02T04:33:33.976Z",
     "timeBand": "晚间场",
-    "bandCount": 7,
+    "bandCount": 0,
     "bandFull": false,
     "publicUntil": "2026-12-02T04:53:33.976Z",
     "signupDeadline": "2026-12-08T11:30:00.000Z",
-    "status": "active",
-    "stage": "closed",
+    "status": "done",
+    "stage": "done",
     "viable": true,
     "hall": {
       "count": 7,
@@ -31695,10 +31695,18 @@
         "title": ""
       }
     ],
-    "attendance": null,
+    "attendance": [
+      "u_zhoofvu4tmv",
+      "u_qg9rau37xm4",
+      "u_gp8zhjd3xjb",
+      "u_re27066mopj",
+      "u_qcykqfa80jd",
+      "u_0q9a0dhhdw0",
+      "u_jfnef4ps4st"
+    ],
     "isCreator": false,
     "isSigned": false,
-    "completedAt": null,
+    "completedAt": "2026-12-09T13:43:06.772Z",
     "avgRating": null,
     "ratedCount": 0,
     "myRating": null,
