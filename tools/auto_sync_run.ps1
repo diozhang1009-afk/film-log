@@ -38,6 +38,16 @@ if ($code -eq 0) {
         }
     } catch { "运行时环境变量读取失败: $($_.Exception.Message)" | Out-File $log -Encoding utf8 -Append }
     "--- Trae 站点部署 ---" | Out-File $log -Encoding utf8 -Append
+    # 仅在站点版本有变化时部署（避免无数据变更也每天新建部署）；上次部署失败会在下次运行补部署
+    $stateFile = Join-Path $logDir 'deploy_state.json'
+    $curVer = ''
+    try { $curVer = (Get-Content (Join-Path $repo 'build.json') -Raw | ConvertFrom-Json).build } catch { }
+    $lastVer = ''
+    try { if (Test-Path $stateFile) { $lastVer = (Get-Content $stateFile -Raw | ConvertFrom-Json).deployedBuild } } catch { }
+    if ($curVer -and $curVer -eq $lastVer) {
+        "版本未变化（$curVer），跳过 Trae 部署。" | Out-File $log -Encoding utf8 -Append
+        exit 0
+    }
     $prevEnc2 = [Console]::OutputEncoding
     [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
     & powershell.exe -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'deploy_trae.ps1') 2>&1 | Out-File $log -Encoding utf8 -Append
@@ -45,6 +55,8 @@ if ($code -eq 0) {
     [Console]::OutputEncoding = $prevEnc2
     if ($traeCode -ne 0) {
         "Trae 站点未同步（exit=$traeCode）。GitHub Pages 已更新；可手动重跑 tools\deploy_trae.ps1 补部署。" | Out-File $log -Encoding utf8 -Append
+    } else {
+        if ($curVer) { (@{ deployedBuild = $curVer; deployedAt = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') } | ConvertTo-Json) | Out-File $stateFile -Encoding utf8 }
     }
     exit 0
 }
