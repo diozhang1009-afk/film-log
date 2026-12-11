@@ -17,10 +17,12 @@
     "excludePosters": ["1291856.jpg"],
     "runtime": {
       "TRAE_PROJECT_ID": "6af1c2600edad3612b182cf0",
+      "TRAE_CHAT_SESSION_ID": "89744378bc0e7b74bf5882c2",
       "TRAE_JWT_TOKEN_PATH": "C:\\Users\\Dio\\.trae-cn\\trae-jwt-token",
       "TRAE_REGION": "cn",
       "TRAE_LANE": "prod",
       "TRAE_USER_DATA_DIR": "C:\\Users\\Dio\\.trae-cn",
+      "TRAE_GLOBAL_STORAGE_DIR": "C:\\Users\\Dio\\AppData\\Roaming\\Trae CN\\User\\globalStorage",
       "TRAE_CONFIG_CHANNEL": "trae-cn-config-channel",
       "TRAE_BRAND_NAME": "Trae CN"
     }
