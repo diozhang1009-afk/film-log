@@ -5414,6 +5414,14 @@ function seed(){
           "司予",
           "梧桐"
         ]
+      },
+      {
+        "date": "2026-12-17",
+        "people": [
+          "奏",
+          "小蘑菇",
+          "陈阳Leon"
+        ]
       }
     ],
     "cast": [
@@ -7059,7 +7067,6 @@ function seed(){
         "people": [
           "CBCL",
           "123",
-          "MN",
           "李子"
         ]
       }
@@ -7240,6 +7247,64 @@ function seed(){
       "华仲凯"
     ],
     "duration": 83
+  },
+  {
+    "id": 284,
+    "title": "升级",
+    "original": "升级 / Upgrade",
+    "year": "2018",
+    "director": "雷·沃纳尔",
+    "rating": "8.1",
+    "tags": "动作 · 科幻 · 惊悚",
+    "poster": "",
+    "synopsis": "格雷（罗根·马歇尔-格林 Logan Marshall-Green 饰）和女友艾莎（梅拉里·沃列何 Melanie Vallejo 饰）相恋多年，两人之间感情非常要好。一天，格雷带着艾莎去拜访一位名叫艾伦（哈里森·吉尔伯特森 Harrison Gilbertson 饰）的科学家，艾伦设计了人工智能芯片STEM，令艾莎叹为观止。 在回去的路上，格雷和艾莎所乘坐的无人驾驶汽车发生了故障，将两人带往了一处暴徒聚集的贫民窟，在那里，两人遭到了袭击，艾莎不幸丧生，而格雷身受重伤下半身瘫痪。心中充满了痛苦和绝望的格雷想为恋人报仇，于是找到了艾伦，将STEM芯片植入了大脑，在STEM的操纵下，格雷重新站了起来。让格雷没有想到的是，STEM的智慧远远超乎他的想象，而他亦被卷入了一个巨大的阴谋之中。",
+    "watches": [
+      {
+        "date": "2026-12-18",
+        "people": [
+          "兔司机本基",
+          "HelloJennifer",
+          "shell"
+        ]
+      }
+    ],
+    "cast": [
+      "罗根·马歇尔-格林",
+      "梅拉里·沃列何",
+      "哈里森·吉尔伯特森"
+    ],
+    "duration": 100
+  },
+  {
+    "id": 285,
+    "title": "你逃我也逃",
+    "original": "你逃我也逃 / To Be or Not to Be",
+    "year": "1942",
+    "director": "恩斯特·刘别谦",
+    "rating": "9.2",
+    "tags": "喜剧 · 爱情 · 战争",
+    "poster": "",
+    "synopsis": "波兰华沙有一个剧团，其中有一名演员Bronski（Tom Dugan 饰）极其擅长模仿德国纳粹领袖希特勒。Maria Tura（卡洛·朗白 Carole Lombard 饰）和Joseph Tura（杰克·本尼 Jack Benny 饰）是剧团里的一对夫妻，剧团最近正在上演《哈姆雷特》。演出间隙，Maria收到了一束鲜花，来自一个年轻的飞行员Stanislav Sobinski（罗伯特·斯塔克 Robert Stack 饰），趁着Joseph在舞台上念著名台词“to be or not to be”的时候，她安排Sobinski进了后台，两人情愫暗生。然而不久后，纳粹侵略波兰，Sobinski只能前往作战。Sobinski所在队伍的领导是Siletsky教授，Sobinski想让Siletsky帮忙带封信给Maria，然而Siletsky却连著名女演员Maria都不认识，于是Sobinsk",
+    "watches": [
+      {
+        "date": "2026-12-18",
+        "people": [
+          "子衿",
+          "火山琉璃",
+          "2d9",
+          "加一个蛋",
+          "礼帽",
+          "少年游",
+          "安静的美人"
+        ]
+      }
+    ],
+    "cast": [
+      "卡洛·朗白",
+      "杰克·本尼",
+      "罗伯特·斯塔克"
+    ],
+    "duration": 99
   }
 ];
 }
