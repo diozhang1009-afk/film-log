@@ -7486,6 +7486,82 @@ function seed(){
     ],
     "cast": [],
     "duration": ""
+  },
+  {
+    "id": 292,
+    "title": "邪",
+    "original": "",
+    "year": "1980",
+    "director": "桂治洪",
+    "rating": "",
+    "tags": "",
+    "poster": "",
+    "synopsis": "",
+    "watches": [
+      {
+        "date": "2026-12-21",
+        "people": [
+          "123",
+          "火山琉璃",
+          "2d9",
+          "之尤",
+          "子衿"
+        ]
+      }
+    ],
+    "cast": [],
+    "duration": ""
+  },
+  {
+    "id": 293,
+    "title": "少女革命剧场版",
+    "original": "",
+    "year": "1999",
+    "director": "几原邦彦",
+    "rating": "",
+    "tags": "",
+    "poster": "",
+    "synopsis": "战歌起～来pick你的格斗曲！",
+    "watches": [
+      {
+        "date": "2026-12-21",
+        "people": [
+          "Llanlanlanlan",
+          "17",
+          "盐井"
+        ]
+      }
+    ],
+    "cast": [],
+    "duration": ""
+  },
+  {
+    "id": 294,
+    "title": "恋恋风尘",
+    "original": "",
+    "year": "1986",
+    "director": "侯孝贤",
+    "rating": "",
+    "tags": "",
+    "poster": "",
+    "synopsis": "爱情 剧情",
+    "watches": [
+      {
+        "date": "2026-12-21",
+        "people": [
+          "少年游",
+          "奏",
+          "兔子",
+          "于水水水",
+          "三三得九",
+          "小浩",
+          "山野雾灯",
+          "Alex"
+        ]
+      }
+    ],
+    "cast": [],
+    "duration": ""
   }
 ];
 }
