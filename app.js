@@ -3116,7 +3116,7 @@ function seed(){
       {
         "date": "2026-12-22",
         "people": [
-          "安静的美人",
+          "Ryooo",
           "奏",
           "林三",
           "晏秋"
@@ -3312,7 +3312,7 @@ function seed(){
       {
         "date": "2026-12-20",
         "people": [
-          "123",
+          "Everluxe",
           "竹雨",
           "奏",
           "2d9"
@@ -5006,7 +5006,7 @@ function seed(){
           "广板",
           "chiral",
           "天地正气",
-          "123",
+          "Everluxe",
           "不要压力我",
           "残花",
           "是宁",
@@ -5079,7 +5079,7 @@ function seed(){
         "date": "2026-11-08",
         "people": [
           "火山琉璃",
-          "123",
+          "Everluxe",
           "大梦",
           "安静的美人"
         ]
@@ -5319,7 +5319,7 @@ function seed(){
       {
         "date": "2026-11-13",
         "people": [
-          "123",
+          "Everluxe",
           "火山琉璃",
           "D",
           "大梦",
@@ -5475,7 +5475,7 @@ function seed(){
         "date": "2026-11-14",
         "people": [
           "2d9",
-          "123",
+          "Everluxe",
           "子衿",
           "加一个蛋"
         ]
@@ -5590,7 +5590,7 @@ function seed(){
       {
         "date": "2026-11-15",
         "people": [
-          "123",
+          "Everluxe",
           "不要压力我",
           "徐yes先生",
           "Pscho",
@@ -5995,7 +5995,7 @@ function seed(){
       {
         "date": "2026-11-22",
         "people": [
-          "123",
+          "Everluxe",
           "大梦",
           "火山琉璃"
         ]
@@ -6361,6 +6361,18 @@ function seed(){
           "ah靓",
           "玄白"
         ]
+      },
+      {
+        "date": "2026-12-22",
+        "people": [
+          "semi",
+          "三三得九",
+          "D",
+          "Esja",
+          "兔子",
+          "山野雾灯",
+          "屋顶上的猫"
+        ]
       }
     ],
     "cast": [
@@ -6384,7 +6396,7 @@ function seed(){
       {
         "date": "2026-12-06",
         "people": [
-          "123",
+          "Everluxe",
           "之尤",
           "D"
         ]
@@ -6392,7 +6404,7 @@ function seed(){
       {
         "date": "2026-12-15",
         "people": [
-          "123",
+          "Everluxe",
           "火山琉璃",
           "大梦",
           "盐井",
@@ -6732,7 +6744,7 @@ function seed(){
         "date": "2026-12-07",
         "people": [
           "盐井",
-          "123",
+          "Everluxe",
           "Llanlanlanlan",
           "Mxyin",
           "奏",
@@ -7019,6 +7031,14 @@ function seed(){
           "人造月",
           "小葱"
         ]
+      },
+      {
+        "date": "2026-12-23",
+        "people": [
+          "semi",
+          "兔子",
+          "三三得九"
+        ]
       }
     ],
     "cast": [
@@ -7095,7 +7115,7 @@ function seed(){
         "date": "2026-12-13",
         "people": [
           "CBCL",
-          "123",
+          "Everluxe",
           "李子"
         ]
       }
@@ -7150,7 +7170,7 @@ function seed(){
         "people": [
           "盐井",
           "火山琉璃",
-          "123",
+          "Everluxe",
           "小浩"
         ]
       }
@@ -7351,7 +7371,7 @@ function seed(){
         "people": [
           "加一个蛋",
           "三三得九",
-          "123"
+          "Everluxe"
         ]
       }
     ],
@@ -7510,7 +7530,7 @@ function seed(){
       {
         "date": "2026-12-21",
         "people": [
-          "123",
+          "Everluxe",
           "火山琉璃",
           "2d9",
           "之尤",
@@ -7566,6 +7586,57 @@ function seed(){
           "小浩",
           "山野雾灯",
           "Alex"
+        ]
+      }
+    ],
+    "cast": [],
+    "duration": ""
+  },
+  {
+    "id": 295,
+    "title": "冷藏",
+    "original": "",
+    "year": "2026",
+    "director": "",
+    "rating": "",
+    "tags": "",
+    "poster": "",
+    "synopsis": "",
+    "watches": [
+      {
+        "date": "2026-12-23",
+        "people": [
+          "2d9",
+          "Everluxe",
+          "ayzz",
+          "火山琉璃",
+          "竹雨"
+        ]
+      }
+    ],
+    "cast": [],
+    "duration": ""
+  },
+  {
+    "id": 296,
+    "title": "游戏规则",
+    "original": "",
+    "year": "1939",
+    "director": "让.雷诺阿",
+    "rating": "",
+    "tags": "",
+    "poster": "",
+    "synopsis": "黑白、剧情、喜剧",
+    "watches": [
+      {
+        "date": "2026-12-24",
+        "people": [
+          "子衿",
+          "2d9",
+          "火山琉璃",
+          "Penny",
+          "ayzz",
+          "Canaan"
         ]
       }
     ],
